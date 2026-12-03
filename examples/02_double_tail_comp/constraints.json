@@ -1,0 +1,10 @@
+{
+  "top_cell": "double_tail_comparator",
+  "symmetry_axis": "vertical",
+  "symmetric_device_pairs": [["M1", "M2"], ["M3", "M4"], ["M5", "M6"], ["M7", "M8"], ["M9", "M10"]],
+  "symmetric_net_pairs": [["vinp", "vinn"], ["voutp", "voutn"], ["net3", "net1"]],
+  "sensitive_nets": ["vinp", "vinn", "voutp", "voutn"],
+  "shielded_nets": {"vinp": "VSS", "vinn": "VSS"},
+  "max_net_cap_ff": {"voutp": 30.0, "voutn": 30.0},
+  "max_coupling_cap_ff": {"clk:vinp": 1.0, "clk:vinn": 1.0}
+}

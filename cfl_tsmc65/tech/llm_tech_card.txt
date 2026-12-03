@@ -1,0 +1,41 @@
+# TSMC 65nm (`CRN65LP 1p6m_4X1Z0U`) Code-for-Layout 编程规范卡片
+
+## 1. 铁律（禁止违例）
+- **绝对禁止硬编码微米坐标**！不得在 `place_*` 或 `route_*` 中传入 `(x, y)` 数值坐标。
+- 所有脚本围绕 `LayoutCanvas(top_cell, symmetry_axis_x=0.0)` 组织，所有对称器件成对摆放，所有差分网络使用 `route_symmetric`。
+- 器件命名与端口名必须与 SPICE 网表（或等效 `device_manifest`）严格一致。
+
+## 2. 器件与工艺约束摘要
+- 推荐最小栅长 `l_um = 0.065`，单指宽 `w_um` 建议在 `0.20 ~ 2.00` um 之间；多指管自动支持 `nf >= 2`（奇数指可拆分）。
+- 支持模型：`nch`, `pch`, `nch_lvt`, `pch_lvt`, `nch_hvt`, `pch_hvt`。
+- 路由主网格 `0.40 um`，优选方向：`M2/M4` 水平，`M3/M5` 垂直；过孔层由引擎自动生成（`VIA1..VIA5`）。
+- 对称输入对优先使用 `place_common_centroid_pair(..., pattern="ABBA", guard_ring=True)` 或 `place_symmetric_pair(..., guard_ring=True)`；尾电流管/偏置管沿轴使用 `place_on_axis(...)`。
+
+## 3. 标准脚本结构模板
+```python
+from cfl_tsmc65.engine import DeviceSpec, LayoutCanvas
+
+def build_layout(backend="auto"):
+    canvas = LayoutCanvas("my_cell", backend=backend)
+    # 1. 器件摆放（仅用相对引用 ref=... 和 side="top"|"bottom"）
+    tail = canvas.place_on_axis("MT", DeviceSpec("nch", w_um=0.4, l_um=0.065, nf=2),
+                                {"D": "ntail", "G": "vbias", "S": "VSS", "B": "VSS"})
+    dp = canvas.place_common_centroid_pair(
+        "DP", "M1", "M2", DeviceSpec("nch", w_um=0.4, l_um=0.065, nf=4),
+        ports_a={"D": "outn", "G": "vinp", "S": "ntail", "B": "VSS"},
+        ports_b={"D": "outp", "G": "vinn", "S": "ntail", "B": "VSS"},
+        ref=tail, side="top", guard_ring=True,
+    )
+    # 2. 顶层端口摆放
+    canvas.place_ports(
+        symmetric_pairs=[("vinp", "vinn"), ("outp", "outn")],
+        single_ports=["vbias", "VDD", "VSS"],
+    )
+    # 3. 路由：先对称差分（可加屏蔽）-> 再对称单端公共网 -> 再其余普通网 -> 最后电源与填充
+    canvas.route_symmetric("vinp", "vinn", shield_net="VSS")
+    canvas.route_symmetric("outp", "outn")
+    canvas.route_self_symmetric("ntail")
+    canvas.route_remaining_nets()
+    canvas.add_smart_dummy_fill(sensitive_nets=["vinp", "vinn", "outp", "outn"])
+    return canvas
+```

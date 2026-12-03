@@ -1,0 +1,11 @@
+.env
+.cache/
+build/
+runs/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.rdb
+*.db
+*.svdb/

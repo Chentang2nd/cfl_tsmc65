@@ -1,0 +1,10 @@
+{
+  "top_cell": "ota_5t",
+  "symmetry_axis": "vertical",
+  "symmetric_device_pairs": [["M1", "M2"], ["M3", "M4"]],
+  "symmetric_net_pairs": [["vinp", "vinn"]],
+  "sensitive_nets": ["vinp", "vinn", "voutp", "voutn"],
+  "shielded_nets": {"vinp": "VSS", "vinn": "VSS"},
+  "max_net_cap_ff": {"voutp": 25.0, "voutn": 25.0},
+  "max_coupling_cap_ff": {"vinp:vinn": 1.0}
+}

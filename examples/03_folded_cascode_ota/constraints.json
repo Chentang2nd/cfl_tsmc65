@@ -1,0 +1,9 @@
+{
+  "top_cell": "folded_cascode_ota",
+  "symmetry_axis": "vertical",
+  "symmetric_device_pairs": [["M1", "M2"], ["M3", "M4"], ["M5", "M6"], ["M7", "M8"]],
+  "symmetric_net_pairs": [["vinp", "vinn"], ["voutp", "voutn"], ["net_fn", "net_fp"]],
+  "sensitive_nets": ["vinp", "vinn", "voutp", "voutn"],
+  "shielded_nets": {"vinp": "VSS", "vinn": "VSS"},
+  "notes": "Each transistor in SPICE uses finger w=400n: M0(nf=4), M1/M2(nf=4 each, ABBA common centroid), M3/M4(nf=2 each), M5/M6(nf=2 each), M7/M8(nf=2 each)."
+}
